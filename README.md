@@ -1,99 +1,203 @@
-# 🛡️ NetRecon Pro v3.2
+# 🛡️ NetRecon Pro v4.0
+
+![Python](https://img.shields.io/badge/Python-3-blue)
+![Platform](https://img.shields.io/badge/Platform-Linux-orange)
+![Version](https://img.shields.io/badge/Version-4.0-green)
+![Security](https://img.shields.io/badge/Category-Cybersecurity-red)
 
 ## 📌 Descripción
 
-NetRecon Pro es una herramienta de reconocimiento y enumeración de redes desarrollada en Python, orientada a auditorías de seguridad informática y pentesting autorizado.
+NetRecon Pro v4.0 es una herramienta automatizada de reconocimiento y enumeración de redes desarrollada en Python, orientada a auditorías de seguridad informática y pentesting autorizado.
 
-Automatiza la identificación de hosts, la estimación de sistemas operativos mediante TTL, el escaneo de puertos TCP y la detección de servicios mediante Nmap.
+Esta versión incorpora una metodología de escaneo en dos etapas, análisis de conectividad ICMP, identificación de servicios y generación automática de informes técnicos y ejecutivos en formatos PDF y HTML.
 
 ## 🚀 Características principales
 
-- Identificación de hosts activos.
+- Validación de direcciones IPv4.
+- Análisis de conectividad mediante 10 paquetes ICMP.
 - Estimación del sistema operativo mediante TTL.
+- Medición de pérdida de paquetes.
+- Identificación de latencia mínima, promedio y máxima.
 - Escaneo de los 65 535 puertos TCP.
-- Identificación de servicios, productos y versiones.
+- Enumeración selectiva de servicios y versiones.
 - Procesamiento automático de resultados XML.
+- Registro del tiempo de ejecución por fase.
 - Clasificación preventiva de prioridades de seguridad.
 - Recomendaciones técnicas de mitigación.
 - Generación automática de informes PDF y HTML.
-- Registro independiente de cada análisis.
+- Almacenamiento independiente de cada análisis.
+
+## 🆕 Mejoras de la versión 4.0
+
+| Característica | v3.2 | v4.0 |
+|---|---|---|
+| Paquetes ICMP | 1 | 10 |
+| Escaneo TCP | Una etapa | Dos etapas |
+| Temporización Nmap | Predeterminada | T4 |
+| Progreso detallado | Limitado | Activado |
+| Medición de latencia | No | Sí |
+| Pérdida de paquetes | No | Sí |
+| Tiempo por fase | No | Sí |
+| Enumeración selectiva | No explícita | Sí |
+| Informes PDF y HTML | Sí | Sí |
 
 ## 🛠️ Tecnologías utilizadas
 
 | Tecnología | Función |
 |---|---|
-| Python 3 | Lenguaje de programación |
-| Nmap | Escaneo de puertos y servicios |
+| Python 3 | Automatización del reconocimiento |
+| Nmap | Descubrimiento y enumeración |
+| ICMP | Análisis de conectividad |
+| TTL | Estimación del sistema operativo |
 | ReportLab | Generación de informes PDF |
 | XML | Procesamiento de resultados |
 | HTML y CSS | Presentación de informes web |
-| ICMP / TTL | Reconocimiento del sistema operativo |
+| Subprocess | Ejecución de comandos del sistema |
 
 ## ⚙️ Requisitos
 
-- Sistema operativo Linux o Kali Linux.
+- Linux / Kali Linux.
 - Python 3.
 - Nmap.
+- Ping (iputils).
 - Librería ReportLab.
-- Conectividad con los equipos autorizados.
+- Privilegios de administrador.
+- Autorización para analizar los equipos objetivo.
 
 ## 📥 Instalación
 
-Instalar las dependencias necesarias:
+Instalar las dependencias del sistema:
 
 ```bash
 sudo apt update
-sudo apt install nmap python3 python3-pip
-```
-
-Instalar ReportLab en el entorno Python:
-
-```bash
-pip install reportlab
+sudo apt install nmap python3 python3-reportlab iputils-ping
 ```
 
 ## ▶️ Ejecución
 
 ```bash
-python3 NetRecon.py
+sudo python3 NetRecon_v4.py
 ```
 
 El programa solicitará las direcciones IPv4 que se desean analizar y la confirmación de autorización correspondiente.
 
-## 🔄 Flujo de funcionamiento
+## 🔄 Metodología de funcionamiento
 
-1. Ingreso y validación de direcciones IPv4.
-2. Reconocimiento del host mediante PING.
-3. Obtención del TTL.
-4. Estimación del sistema operativo.
-5. Escaneo de puertos y servicios mediante Nmap.
-6. Procesamiento de resultados.
-7. Generación de recomendaciones preventivas.
-8. Exportación de informes técnicos.
+### Fase 01 — Reconocimiento ICMP
 
-## 📊 Informes generados
+Se realiza un análisis de conectividad mediante 10 paquetes ICMP.
 
-El programa genera automáticamente dos archivos:
+Información recopilada:
 
-- **Informe_Tecnico.pdf**
-- **Informe_Web.html**
+- Time To Live (TTL).
+- Sistema operativo probable.
+- Porcentaje de pérdida de paquetes.
+- Latencia mínima.
+- Latencia promedio.
+- Latencia máxima.
+- Tiempo de ejecución.
 
-Cada informe contiene:
+### Fase 02 — Descubrimiento de puertos
 
-- Resumen ejecutivo.
-- Identificación del host.
-- Inventario de puertos y servicios.
-- Distribución gráfica de servicios.
-- Observaciones técnicas.
-- Recomendaciones de seguridad.
-- Conclusión ejecutiva.
+Se realiza un escaneo completo de los 65 535 puertos TCP mediante Nmap.
 
-## 📁 Estructura de archivos
+El objetivo es identificar los puertos abiertos y determinar la superficie de exposición del activo.
+
+### Fase 03 — Enumeración de servicios
+
+Se realiza un segundo análisis limitado a los puertos abiertos identificados durante la fase anterior.
+
+Información recopilada:
+
+- Puerto.
+- Protocolo.
+- Estado.
+- Servicio.
+- Producto.
+- Versión.
+- Información adicional.
+
+Si no se identifican puertos abiertos, se omite esta fase.
+
+### Fase 04 — Procesamiento de resultados
+
+Python procesa los archivos XML generados por Nmap y organiza los resultados para su presentación.
+
+### Fase 05 — Análisis de seguridad
+
+Se generan recomendaciones preventivas según los servicios identificados y su exposición.
+
+### Fase 06 — Generación de informes
+
+Se generan automáticamente los informes técnicos en formatos PDF y HTML.
+
+## 📈 Flujo de funcionamiento
+
+```mermaid
+flowchart TD
+    A[Inicio] --> B[Validación de IPv4 y autorización]
+    B --> C[Reconocimiento ICMP]
+    C --> D[Estimación del sistema operativo]
+    D --> E[Descubrimiento de puertos TCP]
+    E --> F{Puertos abiertos}
+    F -->|Sí| G[Enumeración de servicios]
+    F -->|No| H[Procesamiento de resultados]
+    G --> H
+    H --> I[Recomendaciones de seguridad]
+    I --> J[Conclusión ejecutiva]
+    J --> K[Informe PDF]
+    J --> L[Informe HTML]
+```
+
+## 📊 Clasificación preventiva
+
+| Servicio | Puerto habitual | Prioridad |
+|---|---|---|
+| AJP | 8009 | Alta |
+| SMB | 139 / 445 | Alta |
+| FTP | 21 | Alta |
+| Telnet | 23 | Alta |
+| MySQL | 3306 | Alta |
+| PostgreSQL | 5432 | Alta |
+| SSH | 22 | Media |
+| HTTP / HTTPS | 80 / 443 / 8080 | Media |
+| Otros servicios | Variable | Por evaluar |
+
+Las prioridades son preventivas y no representan una clasificación de severidad CVSS.
+
+## 📑 Informes generados
+
+Los informes contienen las siguientes secciones:
+
+1. Resumen ejecutivo.
+2. Identificación del host.
+3. Inventario de puertos y servicios.
+4. Distribución gráfica de servicios.
+5. Observaciones técnicas y recomendaciones.
+6. Conclusión ejecutiva.
+
+## ⏱️ Métricas de rendimiento
+
+La herramienta registra:
+
+- Tiempo de reconocimiento ICMP.
+- Tiempo de descubrimiento de puertos.
+- Tiempo de enumeración de servicios.
+- Tiempo total de escaneo Nmap.
+- Tiempo acumulado del análisis.
+
+Estas métricas permiten evaluar el rendimiento de cada fase.
+
+## 📁 Estructura del proyecto
 
 ```text
 NetRecon/
-├── NetRecon.py
+├── NetRecon_v4.py
 ├── README.md
+├── imagenes/
+│   ├── ejecucion.png
+│   ├── informe_pdf.png
+│   └── informe_html.png
 └── informes/
     └── NetRecon_Fecha_Hora/
         ├── Informe_Tecnico.pdf
@@ -104,29 +208,44 @@ NetRecon/
 
 ### Ejecución de la herramienta
 
-<!-- Agregar captura de la terminal -->
+![Ejecución](imagenes/ejecucion.png)
 
 ### Informe técnico PDF
 
-<!-- Agregar captura del informe PDF -->
+![Informe PDF](imagenes/informe_pdf.png)
 
 ### Informe web HTML
 
-<!-- Agregar captura del informe HTML -->
+![Informe HTML](imagenes/informe_html.png)
 
 ## 📋 Limitaciones
 
-- El reconocimiento mediante TTL es referencial.
+- La identificación del sistema operativo mediante TTL es referencial.
 - No incluye escaneo de puertos UDP.
 - No realiza explotación de vulnerabilidades.
-- Las prioridades son preventivas y no equivalen a una clasificación CVSS.
-- La detección de puertos abiertos no confirma la existencia de vulnerabilidades.
+- No confirma directamente vulnerabilidades CVE.
+- Las prioridades requieren validación técnica.
+- El tiempo de ejecución depende de la infraestructura y las condiciones de red.
+- La mejora de rendimiento requiere validación experimental.
+
+## 🗺️ Roadmap
+
+- [x] Reconocimiento mediante ICMP.
+- [x] Identificación del sistema operativo mediante TTL.
+- [x] Escaneo completo de puertos TCP.
+- [x] Enumeración de servicios en dos etapas.
+- [x] Generación de informes PDF y HTML.
+- [x] Registro de métricas de ejecución.
+- [ ] Comparación experimental de rendimiento.
+- [ ] Interfaz gráfica.
+- [ ] Exportación de resultados CSV y JSON.
+- [ ] Dashboard interactivo.
 
 ## ⚠️ Aviso legal
 
 Esta herramienta ha sido desarrollada con fines educativos, profesionales y de investigación en ciberseguridad.
 
-Su utilización debe limitarse exclusivamente a laboratorios controlados, sistemas propios o infraestructuras que cuenten con autorización expresa para realizar pruebas de seguridad.
+Su utilización debe limitarse a laboratorios controlados, sistemas propios o infraestructuras que cuenten con autorización expresa para realizar pruebas de seguridad.
 
 ## 👨‍💻 Autor
 
@@ -134,9 +253,9 @@ Su utilización debe limitarse exclusivamente a laboratorios controlados, sistem
 
 Proyecto orientado a la automatización de procesos de reconocimiento, enumeración y documentación de auditorías de seguridad informática.
 
-## 📌 Versión
+## 📌 Versión actual
 
-**NetRecon Pro v3.2**
+**NetRecon Pro v4.0**
 
 ---
 
