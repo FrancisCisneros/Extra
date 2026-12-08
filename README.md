@@ -208,15 +208,20 @@ NetRecon/
 
 ### Ejecución de la herramienta
 
-![Ejecución](imagenes/ejecucion.png)
+<img width="1357" height="163" alt="image" src="https://github.com/user-attachments/assets/88413fcd-d38d-44d6-8ec3-ed8a5c7239b3" />
+
+<img width="326" height="201" alt="image" src="https://github.com/user-attachments/assets/0e923e42-2bc6-42b4-b463-d6dedc7ef503" />
+
 
 ### Informe técnico PDF
 
-![Informe PDF](imagenes/informe_pdf.png)
+<img width="1618" height="863" alt="image" src="https://github.com/user-attachments/assets/a5ced9b5-4bbe-4016-9b58-22c778b54e7c" />
+
 
 ### Informe web HTML
 
-![Informe HTML](imagenes/informe_html.png)
+<img width="1639" height="821" alt="image" src="https://github.com/user-attachments/assets/70f00ce5-1512-4cda-8592-eaa7246a6456" />
+
 
 ## 📋 Limitaciones
 
