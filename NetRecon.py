@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import ipaddress, re, subprocess, time, shutil
+import ipaddress, re, subprocess, time, shutil, os
 from tempfile import TemporaryDirectory
 from datetime import datetime
 from pathlib import Path
@@ -69,9 +69,9 @@ def pdf_report(path,results,stamp,duration):
     styles['Title'].fontSize=17; styles['Title'].leading=20; styles['Title'].spaceAfter=3
     styles['Heading2'].fontSize=11; styles['Heading2'].leading=13; styles['Heading2'].spaceBefore=9; styles['Heading2'].spaceAfter=6
     styles['Normal'].fontSize=8; styles['Normal'].leading=10
-    story=[p('NETRECON PRO v3.2','Title'),p('Informe técnico de reconocimiento y enumeración de red','Heading2'),p('Fecha: '+stamp),Spacer(1,6),p('01. Resumen ejecutivo','Heading2'),table([['Objetivos','Hosts activos confirmados','Puertos abiertos registrados','Duracion total (s)'],[len(results),sum(r['status']=='up' for r in results),sum(len(r['rows']) for r in results),round(duration,1)]],[130]*4),Spacer(1,6),p('Alcance: direcciones IPv4 autorizadas. Escaneo solicitado de 65 535 puertos TCP por objetivo; detección de servicios mediante Nmap. UDP no incluido.')]
+    story=[p('NETRECON PRO v4.0','Title'),p('Informe técnico de reconocimiento y enumeración de red','Heading2'),p('Fecha: '+stamp),Spacer(1,6),p('01. Resumen ejecutivo','Heading2'),table([['Objetivos','Hosts activos confirmados','Puertos abiertos registrados','Duracion total (s)'],[len(results),sum(r['status']=='up' for r in results),sum(len(r['rows']) for r in results),round(duration,1)]],[130]*4),Spacer(1,6),p('Alcance: direcciones IPv4 autorizadas. Escaneo solicitado de 65 535 puertos TCP por objetivo; detección de servicios mediante Nmap. UDP no incluido.')]
     for r in results:
-        story.extend([p('02. Identificación del host: '+r['ip'],'Heading2'),table([['Parametro','Resultado'],['Estado',r['status']],['TTL',r['ttl']],['Sistema operativo probable',r['os']],['Duracion Nmap (s)',r['elapsed']],['Resultado del proceso',r['note']]],[145,375]),Spacer(1,6),p('03. Inventario de puertos y servicios','Heading2')])
+        story.extend([p('02. Identificación del host: '+r['ip'],'Heading2'),table([['Parametro','Resultado'],['Estado',r['status']],['TTL',r['ttl']],['Sistema operativo probable',r['os']],['Duracion Nmap (s)',r['elapsed']],['PING (s)',r['ping_time']],['Descubrimiento (s)',r['discovery_time']],['Enumeracion (s)',r['service_time']],['Perdida ICMP',r['loss']],['Latencia min/prom/max (ms)',r['latency']],['Resultado del proceso',r['note']]],[145,375]),Spacer(1,6),p('03. Inventario de puertos y servicios','Heading2')])
         if r['rows']: story.append(table([HEAD]+r['rows'],[37,48,37,55,44,78,84,137]))
         else: story.append(p('No se registraron puertos abiertos. Esto no demuestra ausencia de servicios.'))
         story.extend([Spacer(1,6),p('04. Distribución de servicios','Heading2')])
@@ -83,16 +83,16 @@ def pdf_report(path,results,stamp,duration):
         if rec: story.extend([Spacer(1,5),table([['Puertos','Prioridad','Acción recomendada']]+[list(x) for x in rec],[83,65,372])])
         story.extend([p('06. Conclusión ejecutiva','Heading2'),p(conclusion(r))])
     def footer(c,doc):
-        w,h=A4; c.setStrokeColor(NAVY); c.line(36,35,w-36,35); c.setFont('Helvetica',8); c.drawString(36,22,'NetRecon Pro v3.2 | Informe técnico'); c.drawRightString(w-36,22,f'Página {doc.page}')
+        w,h=A4; c.setStrokeColor(NAVY); c.line(36,35,w-36,35); c.setFont('Helvetica',8); c.drawString(36,22,'NetRecon Pro v4.0 | Informe técnico'); c.drawRightString(w-36,22,f'Página {doc.page}')
     SimpleDocTemplate(str(path),pagesize=A4,leftMargin=36,rightMargin=36,topMargin=26,bottomMargin=40).build(story,onFirstPage=footer,onLaterPages=footer)
 
 def html_report(path,results,stamp,duration):
     def e(v): return escape(str(v))
     def tab(headers,rows):
         return '<table><thead><tr>'+''.join('<th>'+e(x)+'</th>' for x in headers)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+e(x)+'</td>' for x in row)+'</tr>' for row in rows)+'</tbody></table>'
-    parts=['<!doctype html><html lang="es"><meta charset="utf-8"><title>NetRecon Pro</title><style>body{font:15px Arial;color:#183653;margin:35px}header{background:#183653;color:white;padding:24px}table{border-collapse:collapse;width:100%;margin-bottom:24px}th,td{text-align:left;padding:10px;border:1px solid #d5dfe8;overflow-wrap:anywhere}th{background:#183653;color:white}tr:nth-child(odd){background:#edf3f9}h2{margin-top:28px}progress{width:60%;accent-color:#285780}</style><header><h1>NETRECON PRO v3.2</h1>Informe técnico de reconocimiento y enumeración de red</header>', '<p>Fecha: '+e(stamp)+'</p><h2>01. Resumen ejecutivo</h2>',tab(['Objetivos','Hosts activos confirmados','Puertos abiertos registrados','Duración (s)'],[[len(results),sum(r['status']=='up' for r in results),sum(len(r['rows']) for r in results),round(duration,1)]]),'<p>Escaneo solicitado de 65 535 puertos TCP por objetivo. UDP no incluido.</p>']
+    parts=['<!doctype html><html lang="es"><meta charset="utf-8"><title>NetRecon Pro</title><style>body{font:15px Arial;color:#183653;margin:35px}header{background:#183653;color:white;padding:24px}table{border-collapse:collapse;width:100%;margin-bottom:24px}th,td{text-align:left;padding:10px;border:1px solid #d5dfe8;overflow-wrap:anywhere}th{background:#183653;color:white}tr:nth-child(odd){background:#edf3f9}h2{margin-top:28px}progress{width:60%;accent-color:#285780}</style><header><h1>NETRECON PRO v4.0</h1>Informe técnico de reconocimiento y enumeración de red</header>', '<p>Fecha: '+e(stamp)+'</p><h2>01. Resumen ejecutivo</h2>',tab(['Objetivos','Hosts activos confirmados','Puertos abiertos registrados','Duración (s)'],[[len(results),sum(r['status']=='up' for r in results),sum(len(r['rows']) for r in results),round(duration,1)]]),'<p>Escaneo solicitado de 65 535 puertos TCP por objetivo. UDP no incluido.</p>']
     for r in results:
-        parts.extend(['<h2>02. Identificación del host: '+e(r['ip'])+'</h2>',tab(['Parámetro','Resultado'],[['Estado',r['status']],['TTL',r['ttl']],['Sistema operativo probable',r['os']],['Duración Nmap (s)',r['elapsed']],['Resultado del proceso',r['note']]]),'<h2>03. Inventario de puertos y servicios</h2>',tab(HEAD,r['rows']) if r['rows'] else '<p>No se registraron puertos abiertos.</p>','<h2>04. Distribución de servicios</h2>'])
+        parts.extend(['<h2>02. Identificación del host: '+e(r['ip'])+'</h2>',tab(['Parámetro','Resultado'],[['Estado',r['status']],['TTL',r['ttl']],['Sistema operativo probable',r['os']],['Duración Nmap (s)',r['elapsed']],['PING (s)',r['ping_time']],['Descubrimiento (s)',r['discovery_time']],['Enumeración (s)',r['service_time']],['Pérdida ICMP',r['loss']],['Latencia min/prom/max (ms)',r['latency']],['Resultado del proceso',r['note']]]),'<h2>03. Inventario de puertos y servicios</h2>',tab(HEAD,r['rows']) if r['rows'] else '<p>No se registraron puertos abiertos.</p>','<h2>04. Distribución de servicios</h2>'])
         counts=Counter(row[3] for row in r['rows'])
         for name,n in counts.most_common(): parts.append(f'<p>{e(name)} <progress value="{n}" max="{max(counts.values())}"></progress> {n}</p>')
         parts.append('<h2>05. Observaciones técnicas</h2><p>El TTL es aproximado. Las versiones pueden ser incompletas. Un puerto abierto no demuestra una vulnerabilidad. Recomendaciones preventivas; contrastar versiones y parches con avisos del fabricante.</p>')
@@ -102,26 +102,57 @@ def html_report(path,results,stamp,duration):
     path.write_text(''.join(parts)+'</html>',encoding='utf-8')
 
 def main():
-    print('NETRECON PRO v3.2 | Network Discovery & Service Enumeration')
+    print('NETRECON PRO v4.0 | Network Discovery & Service Enumeration')
     try: ips=list(dict.fromkeys(str(ipaddress.IPv4Address(x)) for x in input('IPv4 autorizadas (separadas por espacios): ').split()))
     except ValueError: raise SystemExit('Direccion IPv4 invalida.')
     if not ips: raise SystemExit('No se ingresaron objetivos.')
     if input('Confirma permiso para analizar estas IP [s/N]: ').lower()!='s': return
     if not shutil.which('nmap'): raise SystemExit('Instala nmap primero.')
+    if not shutil.which('ping'): raise SystemExit('Instala ping primero.')
+    if os.geteuid() != 0: raise SystemExit('Ejecuta con privilegios elevados para el escaneo SYN.')
     stamp=datetime.now(); folder=Path('informes')/stamp.strftime('NetRecon_%Y%m%d_%H%M%S_%f'); folder.mkdir(parents=True)
     start=time.monotonic(); results=[]
     for ip in ips:
         print('\nAnalizando',ip,flush=True)
-        ping=subprocess.run(['ping','-c','1','-W','2',ip],capture_output=True,text=True)
+        t=time.monotonic()
+        ping=subprocess.run(['ping','-c10',ip],capture_output=True,text=True,env={**os.environ,'LC_ALL':'C'})
+        ping_time=round(time.monotonic()-t,2)
         m=re.search(r'ttl=(\d+)',ping.stdout,re.I); ttl=int(m.group(1)) if m else None
+        loss_match=re.search(r'([\d.]+)% packet loss',ping.stdout)
+        loss=loss_match.group(1)+'%' if loss_match else 'No disponible'
+        latency_match=re.search(r'=\s*([\d.]+)/([\d.]+)/([\d.]+)/[\d.]+\s*ms',ping.stdout)
+        latency='/'.join(latency_match.groups()) if latency_match else 'No disponible'
         osname='Linux / Unix / macOS posible' if ttl and ttl<=64 else 'Windows posible' if ttl and ttl<=128 else 'Equipo de red / Unix posible' if ttl else 'No determinado'
         with TemporaryDirectory() as temp:
-            xml=Path(temp)/'scan.xml'
-            rc=subprocess.call(['nmap','-sT','-p-','-sV','--stats-every','5s','-oX',str(xml),ip])
-            rows=[]; status='no confirmado'; elapsed='-'; note='Completado' if rc==0 else f'Error Nmap ({rc})'
-            try: rows,status,elapsed=parse_xml(xml)
-            except (OSError,ET.ParseError): note+='; XML no disponible o incompleto'
-        results.append(dict(ip=ip,ttl=ttl if ttl else 'No disponible',os=osname,rows=rows,status=status,elapsed=elapsed,note=note))
+            xml=Path(temp)/'discovery.xml'
+            print('Fase 2: descubrimiento TCP',flush=True)
+            t=time.monotonic()
+            rc=subprocess.call(['nmap','-Pn','-p-',ip,'-T4','-v','-oX',str(xml)])
+            discovery_time=round(time.monotonic()-t,2)
+            service_time=0
+            rows=[]; status='no confirmado'; note='Completado' if rc==0 else f'Error descubrimiento ({rc})'
+            try: rows,status,_=parse_xml(xml)
+            except (OSError,ET.ParseError): note+='; XML de descubrimiento no disponible o incompleto'
+            ports=','.join(sorted({row[0] for row in rows if row[1]=='tcp'},key=int))
+            if ports and note=='Completado':
+                print('Fase 3: enumeracion de servicios',flush=True)
+                xml2=Path(temp)/'services.xml'
+                t=time.monotonic()
+                rc2=subprocess.call(['nmap','-Pn','-sS','-sV','-p',ports,ip,'-T4','-v','-oX',str(xml2)])
+                service_time=round(time.monotonic()-t,2)
+                if rc2==0:
+                    try:
+                        detailed,_,_=parse_xml(xml2)
+                        by_port={(r[0],r[1]):r for r in detailed}
+                        if len(by_port)!=len(rows): note='Enumeracion parcial; revisar cambios de estado'
+                        rows=[by_port.get((r[0],r[1]),r) for r in rows]
+                    except (OSError,ET.ParseError): note='XML de enumeracion no disponible o incompleto'
+                else: note=f'Error enumeracion ({rc2}); se conserva descubrimiento'
+            elif not ports: print('Sin puertos abiertos registrados; se omite enumeracion.',flush=True)
+            elapsed=round(discovery_time+service_time,2)
+            # -Pn assumes the host is up; do not treat that assumption as confirmation.
+            status='up' if ttl is not None or rows else 'no confirmado'
+        results.append(dict(ip=ip,ttl=ttl if ttl else 'No disponible',os=osname,rows=rows,status=status,elapsed=elapsed,note=note,ping_time=ping_time,discovery_time=discovery_time,service_time=service_time,loss=loss,latency=latency))
     html_report(folder/'Informe_Web.html',results,stamp.strftime('%d/%m/%Y %H:%M:%S'),time.monotonic()-start)
     pdf_report(folder/'Informe_Tecnico.pdf',results,stamp.strftime('%d/%m/%Y %H:%M:%S'),time.monotonic()-start)
     print('Informes guardados en:',folder.resolve())
