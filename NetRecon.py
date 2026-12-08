@@ -1,4 +1,4 @@
-!/usr/bin/env python3
+#!/usr/bin/env python3
 import ipaddress, re, subprocess, time, shutil
 from tempfile import TemporaryDirectory
 from datetime import datetime
